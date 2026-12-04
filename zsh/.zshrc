@@ -581,9 +581,9 @@ tpcolor() {
     return 1
   fi
   if [[ "$1" == "reset" ]]; then
-    tmux select-pane -P "default"
+    tmux set-option -pu window-active-style
   else
-    tmux select-pane -P "bg=${1:-#1a1a2e}"
+    tmux set-option -p window-active-style "bg=${1:-#1a1a2e}"
   fi
 }
 
@@ -591,6 +591,7 @@ tpcolor() {
 #  ディレクトリ連動 自動背景色
 #
 #  cd するたびに現在のパスを判定し、ペインの背景色を自動で変える。
+#  色は、そのペインが選ばれているときだけ付く（選ばれていないペインは tmux.conf の window-style で暗くなる）。
 #  下のテーブルを自分の環境に合わせて編集する。
 #  パスは前方一致なので、サブディレクトリにも適用される。
 #
@@ -609,11 +610,11 @@ TPANE_DIR_RULES=(
   # "$HOME/.config|#1a2e2e"         # 設定ファイル → シアン
 )
 
-# デフォルト背景色 (どのルールにもマッチしなかった場合)
-TPANE_DEFAULT_BG="default"
-
 _tpane_auto_color() {
   [[ -z "$TMUX" ]] && return
+
+  # ペイン単位の window-style があると、選ばれていないときに暗くならないため外す
+  tmux set-option -pu window-style 2>/dev/null
 
   local dir="$PWD"
   local rule pattern color
@@ -622,13 +623,13 @@ _tpane_auto_color() {
     pattern="${rule%%|*}"
     color="${rule##*|}"
     if [[ "$dir" == "$pattern"* ]]; then
-      tmux select-pane -P "bg=$color" 2>/dev/null
+      tmux set-option -p window-active-style "bg=$color" 2>/dev/null
       return
     fi
   done
 
   # どのルールにもマッチしなければデフォルト
-  tmux select-pane -P "$TPANE_DEFAULT_BG" 2>/dev/null
+  tmux set-option -pu window-active-style 2>/dev/null
 }
 
 # zsh: cd するたびに _tpane_auto_color を実行
