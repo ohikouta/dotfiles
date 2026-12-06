@@ -28,3 +28,6 @@ AWSVPNClient/
 # backup / scratch
 nvim.bak/
 q/
+# herdr: keep config only (logs, sockets, sessions are runtime state)
+herdr/*
+!herdr/config.toml
