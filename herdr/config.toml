@@ -1,0 +1,10 @@
+onboarding = false
+
+[keys]
+# tmux と同じ prefix+d でもデタッチできるようにする
+detach = ["prefix+q", "prefix+d"]
+# space を番号で選ぶ（prefix → shift+1..9）
+switch_workspace = "prefix+shift+1..9"
+# tmux と同じ prefix+% で左右、prefix+" で上下に分割（herdr の v / - も残す）
+split_vertical = ["prefix+v", "prefix+%"]
+split_horizontal = ["prefix+minus", "prefix+\""]
